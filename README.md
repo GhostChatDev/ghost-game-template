@@ -1,6 +1,28 @@
-Ghost Game Template: a three.js (WebGL2) starter scene for browser 3D games, no build step. It needs a web server, so opening index.html from disk will not work: use GitHub Pages.
-Live: https://ghostchatdev.github.io/ghost-game-template./ (after GitHub Pages is switched on for this repository)
+Ghost Game Template: a three.js (WebGL2) starter for browser 3D games, no build step. It needs a web server, so opening index.html from disk will not work: use GitHub Pages or a local server.
+Live: https://ghostchatdev.github.io/ghost-game-template/ (after GitHub Pages is switched on for this repository)
 Copy this repo to start your own game.
+
+## What you get
+
+A complete, tiny game loop that every game needs, already wired and tested:
+
+- **Screens:** Title (Play) → Playing (Pause) → Paused (Resume) → Time's up (Play again). Every screen has a button out of it, so a player is never stuck.
+- **Input:** tap or click the ground, arrow keys / WASD, Enter to start, P or Esc to pause. A hidden tab pauses by itself.
+- **A placeholder goal:** walk to the gold coin before the 30 s round ends. Swap it for your own goal; keep the run / score / over wiring.
+- **Save:** the best score is kept in `localStorage` and survives a reload.
+- **A debug contract:** `window.game` (same object as `window.__game`) shows `screen`, `score`, `player`, `timeLeft` and more, so checks read the game's real state instead of guessing from pixels.
+
+## Run the checks
+
+```sh
+npm install --no-save playwright@1.58.2 && npx playwright install chromium
+node tests/base.check.mjs    # the 10 checks
+node tests/break.check.mjs   # proves checks 2, 7, 8, 9 and 10 go red when the thing they cover is removed
+```
+
+No CDN access (a sandbox, a plane)? Also run `npm install --no-save --no-package-lock three@0.187.0`; the checks then serve three from `node_modules`. CI runs both scripts on every push (`.github/workflows/base-checks.yml`).
+
+`?round=5` in the URL shortens the round to 5 seconds for quick playtests.
 
 ---
 <img src="https://ghostchat.tech/icons/ghost-code-dev.png" width="20" height="20" alt="" align="top"> Built by [Ghost Code Dev](https://ghostchat.tech)

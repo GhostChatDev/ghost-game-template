@@ -11,8 +11,30 @@
   </script>
 </head>
 <body>
-  <div id="hud" aria-live="polite">Score: 0</div>
-  <p id="help">Ghost Game Template. Tap or click the ground and the box walks there.</p>
+  <div id="hud">
+    <span id="score" aria-live="polite">Score: 0</span>
+    <span id="time">Time: 30</span>
+    <span id="best">Best: 0</span>
+  </div>
+  <button id="pause-btn" class="hud-btn" type="button" data-action="pause" hidden>Pause</button>
+  <p id="help">Tap or click the ground, or use the arrow keys / WASD. P or Esc pauses.</p>
+
+  <!-- Screens: exactly one is visible at a time, chosen by setScreen() in src/main.js. -->
+  <section id="screen-title" class="screen" aria-labelledby="title-h">
+    <h1 id="title-h">Ghost Game Template</h1>
+    <p>Walk to the gold coins before time runs out.</p>
+    <button type="button" data-action="play">Play</button>
+  </section>
+  <section id="screen-paused" class="screen" aria-labelledby="paused-h" hidden>
+    <h2 id="paused-h">Paused</h2>
+    <button type="button" data-action="resume">Resume</button>
+  </section>
+  <section id="screen-over" class="screen" aria-labelledby="over-h" hidden>
+    <h2 id="over-h">Time's up</h2>
+    <p id="over-text" aria-live="polite"></p>
+    <button type="button" data-action="again">Play again</button>
+  </section>
+
   <div id="nogl" hidden>This game needs WebGL2. Try a recent Safari, Chrome or Firefox.</div>
   <script type="module" src="src/main.js"></script>
 </body>
