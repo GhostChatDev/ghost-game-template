@@ -3,18 +3,44 @@
 ## Rules
 - No OrbitControls, no post-processing, no WebGPU, no physics library, no external art.
 - WebGL2 only: it has to run on an iPad and an Android phone.
-- three.js comes from the import map in index.html at one pinned version. No bundler, no build step.
+- three.js comes from the import map in index.html at one pinned version. No bundler, no build step, no package.json
+  (a package.json makes the Ghost Screenshots check treat the repo as an app and try to build it).
 - The camera is fixed: its position and lookAt are constants set once. No zoom, no follow.
 - src/daylight.js holds only setTimeOfDay(t).
-- window.__game is read-only debug output. Every check reads it, so keep its shape.
+- window.__game is read-only debug output, and window.game is the same object. Every check reads it, and the Ghost
+  Screenshots play test reads window.game.screen and window.game.score. Add fields; never rename or remove one.
 - Modules need http: test with a local server or GitHub Pages, never file://.
 - First run on a copy: fill in PRODUCT.md and DESIGN.md from the templates, then stop before building.
 
+## The game loop contract (keep it when you change the game)
+- `screen` is one of "title", "playing", "paused", "over", and only setScreen() changes it.
+- Every screen has a visible button out of it: Play (title), Pause (playing), Resume (paused), Play again (over).
+  Keep these button words: the Ghost Screenshots play test looks for Start/Play and Restart/Play again by name.
+- Every button works with a tap, a click and the keyboard. Buttons are at least 44 px.
+- Game rules run only inside stepGame(dt), at the fixed step, only while screen is "playing". Paused means the rules
+  stop and frames keep drawing.
+- A hidden tab pauses the game. Nothing ever un-pauses without the player.
+- startRun() resets everything a run changes (score, time, player, goal, random seed). Play again must give a clean run.
+- Saved data lives in `state` and goes through save()/load(). Read missing fields with `??`; do not write defaults
+  into `state` on load. Bump SAVE_KEY's version when the shape changes.
+- Tuning numbers live in the constants at the top of src/main.js.
+
+## Adding to the game
+1. Replace the coin (the placeholder goal) with the game's real goal, inside stepGame().
+2. Add a field to window.__game for anything a check needs to see (enemy count, level, lives).
+3. Add a numbered check to tests/base.check.mjs for each new rule, and a break case to tests/break.check.mjs that
+   removes the rule and proves the check goes red.
+4. Run both scripts. Report which ran and what they printed.
+
 ## File map
-- index.html: import map (three pinned), HUD, help line, no-WebGL message, loads src/main.js
-- style.css: full-viewport canvas, HUD and help line
-- src/main.js: renderer, fixed camera, lights, ground and grid, player box, tap-to-move, fixed step, save/load, window.__game
+- index.html: import map (three pinned), HUD (score, time, best), Pause button, help line, the three screen overlays
+  (title, paused, over), no-WebGL message, loads src/main.js
+- style.css: full-viewport canvas, HUD, 44 px buttons with a focus ring, screen overlays
+- src/main.js: tuning constants, save/load, HUD, setScreen(), renderer, fixed camera, lights, ground and grid, player
+  box, coin goal with a seeded random, tap and keyboard input, pause on hidden tab, startRun/endRun, stepGame (fixed
+  step), window.__game / window.game
 - src/daylight.js: setTimeOfDay(t) sets the one sun (setTimeOfDay.sun) colour/intensity/position, morning white to hard orange
-- tests/base.check.mjs: the 7 browser checks (Playwright), screenshots in test-results/
-- .github/workflows/base-checks.yml: runs the 7 checks on every push
+- tests/base.check.mjs: the 10 browser checks (Playwright), screenshots in test-results/ (not committed)
+- tests/break.check.mjs: removes one piece at a time and requires the matching check to fail
+- .github/workflows/base-checks.yml: runs the checks and the break tests on every push
 - PRODUCT.template.md, DESIGN.template.md: stubs a new game fills in first
