@@ -13,12 +13,23 @@ A complete, tiny game loop that every game needs, already wired and tested:
 - **Save:** the best score is kept in `localStorage` and survives a reload.
 - **A debug contract:** `window.game` (same object as `window.__game`) shows `screen`, `score`, `player`, `timeLeft` and more, so checks read the game's real state instead of guessing from pixels.
 
+## Publish it
+
+- **On the web:** GitHub Pages serves the repository as it is (Settings, Pages, deploy from `main`, root). No build.
+- **On a phone:** open it once, then "Install app" (Android, Chrome) or Share, "Add to Home Screen" (iPhone). It opens
+  full screen and, after that first visit, plays with no network.
+- **On itch.io or a USB stick:** `node tools/package.mjs .` writes `dist/<name>.zip` with the engine inside, so it
+  runs with no internet. Upload it to itch.io as an HTML game. CI builds the same zip on every push (artifact
+  `game-zip`).
+- Your own icon: edit `icons/icon.svg`, then `node tools/icons.mjs .`; and the name and colours in `manifest.webmanifest`.
+
 ## Run the checks
 
 ```sh
 npm install --no-save playwright@1.58.2 && npx playwright install chromium
 node tests/base.check.mjs    # the 11 checks
-node tests/break.check.mjs   # proves checks 2, 7, 8, 9, 10 and 11 go red (10 break cases) when the thing they cover is removed
+node tests/break.check.mjs   # proves checks 2, 7, 8, 9, 10 and 11 go red when the thing they cover is removed (10 cases)
+node tests/publish.check.mjs .   # installs, plays offline, the zip runs with no internet
 ```
 
 No CDN access (a sandbox, a plane)? Also run `npm install --no-save --no-package-lock three@0.187.0`; the checks then serve three from `node_modules`. CI runs both scripts on every push (`.github/workflows/base-checks.yml`).
