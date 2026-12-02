@@ -24,6 +24,10 @@
 - Saved data lives in `state` and goes through save()/load(). Read missing fields with `??`; do not write defaults
   into `state` on load. Bump SAVE_KEY's version when the shape changes.
 - Tuning numbers live in the constants at the top of src/main.js.
+- Sound: effects are ZzFX parameter lists in `createSound({ effects })` in src/main.js, played with
+  `sound.play("name")` from the rules (no audio files). Keep src/sound.js and src/zzfx.js (vendored, MIT) unchanged,
+  the Sound button on the title and pause screens and the M key. Each effect peaks at 0.05..0.5 and lasts at most
+  1.5 s (check 11).
 
 ## Adding to the game
 1. Replace the coin (the placeholder goal) with the game's real goal, inside stepGame().
@@ -45,9 +49,11 @@
 - style.css: full-viewport canvas, HUD, 44 px buttons with a focus ring, screen overlays
 - src/main.js: tuning constants, save/load, HUD, setScreen(), renderer, fixed camera, lights, ground and grid, player
   box, coin goal with a seeded random, tap and keyboard input, pause on hidden tab, startRun/endRun, stepGame (fixed
-  step), window.__game / window.game
+  step), sound effects, window.__game / window.game
+- src/sound.js: effects built once from ZzFX lists, one master gain, M / Sound button mute (saved); src/zzfx.js: ZzFX
+  1.4.0 (MIT), vendored
 - src/daylight.js: setTimeOfDay(t) sets the one sun (setTimeOfDay.sun) colour/intensity/position, morning white to hard orange
-- tests/base.check.mjs: the 10 browser checks (Playwright), screenshots in test-results/ (not committed)
+- tests/base.check.mjs: the 11 browser checks (Playwright), screenshots in test-results/ (not committed)
 - tests/break.check.mjs: removes one piece at a time and requires the matching check to fail
 - .github/workflows/base-checks.yml: runs the checks and the break tests on every push
 - PRODUCT.template.md, DESIGN.template.md: stubs a new game fills in first
