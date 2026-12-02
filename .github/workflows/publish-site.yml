@@ -1,0 +1,44 @@
+name: Publish site
+# Puts the game from main on the ghost-pages branch, so GitHub Pages serves exactly what is merged, whichever
+# source Pages uses (Settings, Pages: "Deploy from a branch", ghost-pages / root; or main / root, which serves the
+# same files). Only main publishes: work in progress on other branches never goes live.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-site
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: The game's files only (no tests, tools, workflows or templates)
+        run: |
+          mkdir -p /tmp/site
+          cp -r index.html style.css src icons manifest.webmanifest sw.js LICENSE /tmp/site/
+          touch /tmp/site/.nojekyll
+          echo "${GITHUB_SHA}" > /tmp/site/version.txt
+      - name: Publish to the ghost-pages branch
+        run: |
+          cd /tmp/site
+          git init -q -b ghost-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Publish ${GITHUB_SHA::7} from main"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ghost-pages
+      - name: Is the live site this commit? (a warning, not a failure: Pages settings are not code)
+        run: |
+          OWNER="${GITHUB_REPOSITORY%%/*}"; NAME="${GITHUB_REPOSITORY#*/}"
+          URL="https://${OWNER,,}.github.io/${NAME}/version.txt"
+          for i in $(seq 1 12); do
+            GOT=$(curl -fsSL -H "Cache-Control: no-cache" "$URL?n=$i" 2>/dev/null | tr -d '[:space:]' || true)
+            if [ "$GOT" = "$GITHUB_SHA" ]; then echo "Live at ${URL%version.txt}: $GOT"; exit 0; fi
+            sleep 15
+          done
+          echo "::warning::${URL%version.txt} does not serve ${GITHUB_SHA::7} yet (it said '${GOT:-nothing}'). In Settings, Pages, choose Deploy from a branch: ghost-pages, / (root)."
