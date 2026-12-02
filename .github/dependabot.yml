@@ -1,0 +1,13 @@
+# Dependabot keeps the workflows' actions current: one grouped pull request a week that moves each pinned commit
+# SHA (and its "# vX.Y.Z" comment) to the newest release. CI runs on it like any other change; merge when green.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
