@@ -2,13 +2,15 @@ name: Ghost Screenshots
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   shots:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1  # zizmor: ignore[artipacked] app checks git-fetch the main branch; v6+ keeps the token outside the repo
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: What this commit is (app, static site, or no page yet)
@@ -207,10 +209,13 @@ jobs:
           echo "Installed $n database change file(s), each one on top of the earlier ones${total:+; rows in $filled of $total tables before the last one${skipped:+ (skipped: $skipped)}}; called $fntotal database function(s) once with empty input, undone: ok"
       - name: Upgrade a database like the live one (the main branch's changes, then this commit's new ones)
         if: env.GHOST_KIND == 'app'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
           if [ -z "$DATABASE_URL" ]; then echo "Upgrade check: no database in this app."; exit 0; fi
           # What is already live: the main branch (on the main branch itself, the commit before this push).
-          main="${{ github.event.repository.default_branch }}"; before="${{ github.event.before }}"
+          main="$DEFAULT_BRANCH"; before="$BEFORE_SHA"
           old="$main"; [ "$GITHUB_REF_NAME" = "$main" ] && old="$before"
           export BASE_DIR="$RUNNER_TEMP/ghost-base"; mkdir -p "$BASE_DIR"
           if [ -n "$old" ] && [ "$old" != "0000000000000000000000000000000000000000" ] && git fetch -q --depth=1 origin "$old" 2>/dev/null; then
@@ -408,7 +413,7 @@ jobs:
       - name: Reuse the browser from earlier checks
         if: env.GHOST_KIND != 'docs'
         id: browser-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cache/ms-playwright
@@ -420,13 +425,13 @@ jobs:
           mkdir -p "$HOME/.cache/ghost-apt/partial"
           printf 'Dir::Cache::Archives "%s/";\nAPT::Keep-Downloaded-Packages "true";\n' "$HOME/.cache/ghost-apt" | sudo tee /etc/apt/apt.conf.d/99ghost-cache >/dev/null
           mkdir -p "$RUNNER_TEMP/shots" && cd "$RUNNER_TEMP/shots"
-          npm init -y >/dev/null && npm install playwright@1.58.2
+          npm init -y >/dev/null && npm install --ignore-scripts playwright@1.58.2
           npx playwright install --with-deps chromium
           sudo chown -R "$(id -u):$(id -g)" "$HOME/.cache/ghost-apt" || true
           sudo rm -f "$HOME/.cache/ghost-apt/lock" || true
       - name: Keep the browser for the next check
         if: env.GHOST_KIND != 'docs' && steps.browser-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cache/ms-playwright
@@ -1482,7 +1487,7 @@ jobs:
           cd "$RUNNER_TEMP/shots" && node shots.mjs
       - name: Keep the screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ghost-screenshots
           path: ghost-screenshots/

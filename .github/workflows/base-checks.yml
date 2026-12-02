@@ -5,28 +5,32 @@ on:
 concurrency:
   group: base-checks-${{ github.ref }}
   cancel-in-progress: true
+permissions:
+  contents: read
 jobs:
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Reuse the browser from earlier checks
         id: browser-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: base-browser-${{ runner.os }}-playwright-1.58.2
       - name: Install a real browser
         run: |
-          npm install --no-save --no-package-lock playwright@1.58.2 axe-core@4.14.1
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.58.2 axe-core@4.14.1
           npx playwright install --with-deps chromium
       - name: Keep the browser for the next check
         if: steps.browser-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: base-browser-${{ runner.os }}-playwright-1.58.2
@@ -47,13 +51,13 @@ jobs:
       - name: The zip for itch.io or any static host
         run: node tools/package.mjs . --out dist
       - name: Keep the zip (download it from this run)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: game-zip
           path: dist/*.zip
       - name: Keep the frame-check screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: base-check-screenshots
           path: test-results/
