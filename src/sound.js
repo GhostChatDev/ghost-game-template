@@ -47,7 +47,7 @@ export function createSound({ saveKey, effects }) {
     },
     play(name) {
       const s = samples[name];
-      if (!s) throw new Error(`no sound effect named ${name}`);
+      if (!s) { console.error(`no sound effect named ${name}`); return false; } // the checks fail on console errors; the game runs on
       if (muted || !ctx || ctx.state !== "running") return false;
       const buffer = ctx.createBuffer(1, s.length, ZZFX.sampleRate);
       buffer.getChannelData(0).set(s);
