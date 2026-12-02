@@ -20,7 +20,9 @@ game's own save slots, and creates PRODUCT.md and DESIGN.md to fill in first.
 
 ## Publish it
 
-- **On the web:** GitHub Pages serves the repository as it is (Settings, Pages, deploy from `main`, root). No build.
+- **On the web:** every merge to `main` is published to the `ghost-pages` branch (`.github/workflows/publish-site.yml`,
+  game files only) and the workflow says whether the live site serves it. In Settings, Pages: Deploy from a branch,
+  `ghost-pages`, root. No build. Work on other branches never goes live.
 - **On a phone:** open it once, then "Install app" (Android, Chrome) or Share, "Add to Home Screen" (iPhone). It opens
   full screen and, after that first visit, plays with no network.
 - **On itch.io or a USB stick:** `node tools/package.mjs .` writes `dist/<name>.zip` with the engine inside, so it

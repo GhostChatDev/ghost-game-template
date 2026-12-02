@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: The game's files only (no tests, tools, workflows or templates)
+      - name: "The game's files only (no tests, tools, workflows or templates)"
         run: |
           mkdir -p /tmp/site
           cp -r index.html style.css src icons manifest.webmanifest sw.js LICENSE /tmp/site/
@@ -32,7 +32,7 @@ jobs:
           git add -A
           git commit -qm "Publish ${GITHUB_SHA::7} from main"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" ghost-pages
-      - name: Is the live site this commit? (a warning, not a failure: Pages settings are not code)
+      - name: "Is the live site this commit? (a warning, not a failure: Pages settings are not code)"
         run: |
           OWNER="${GITHUB_REPOSITORY%%/*}"; NAME="${GITHUB_REPOSITORY#*/}"
           URL="https://${OWNER,,}.github.io/${NAME}/version.txt"

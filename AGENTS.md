@@ -15,7 +15,8 @@
 - Publishing: the game installs to a phone's home screen and plays offline after one visit (manifest.webmanifest,
   icons/, sw.js, src/offline.js). On a copy, change the manifest's name, short_name and colours and draw
   icons/icon.svg (then `node tools/icons.mjs .`). Keep sw.js next to index.html. `node tools/package.mjs .` makes
-  `dist/<repo>.zip` with the engine inside, for itch.io or any static host; GitHub Pages serves the repo as it is.
+  `dist/<repo>.zip` with the engine inside, for itch.io or any static host. Merges to main are published to the
+  `ghost-pages` branch for GitHub Pages (.github/workflows/publish-site.yml); other branches never go live.
 
 ## The game loop contract (keep it when you change the game)
 - `screen` is one of "title", "playing", "paused", "over", and only setScreen() changes it.
