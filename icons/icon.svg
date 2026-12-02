@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The app icon. Edit it, then: node tools/icons.mjs . (keep the drawing inside the middle 80%). -->
+  <rect width="512" height="512" fill="#cfd8dc"/>
+  <polygon points="256,150 430,250 256,350 82,250" fill="#7cb342"/>
+  <polygon points="200,200 256,170 312,200 312,280 256,310 200,280" fill="#2f6fde"/>
+  <polygon points="200,200 256,230 312,200 256,170" fill="#5b8ef0"/>
+  <ellipse cx="350" cy="190" rx="34" ry="40" fill="#f2b705" stroke="#b58500" stroke-width="8"/>
+</svg>

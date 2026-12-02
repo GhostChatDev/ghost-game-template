@@ -1,0 +1,30 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #cfd8dc; }
+canvas { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; touch-action: none; }
+#hud {
+  position: fixed; top: 8px; left: 8px; z-index: 1; display: flex; gap: 16px; padding: 8px 16px;
+  font: 14px/1.2 system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  color: #111; background: rgba(255, 255, 255, 0.8); border-radius: 8px; pointer-events: none;
+}
+#nogl { position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; padding: 24px; font: 16px system-ui, sans-serif; color: #111; background: #fff; text-align: center; }
+#nogl[hidden] { display: none; }
+#help { position: fixed; bottom: 8px; left: 8px; right: 8px; z-index: 1; margin: 0; padding: 8px 16px; font: 14px/1.4 system-ui, sans-serif; color: #111; background: rgba(255, 255, 255, 0.8); border-radius: 8px; pointer-events: none; text-align: center; }
+
+/* Buttons: at least 44 px high so a thumb can hit them. */
+button {
+  min-height: 44px; min-width: 44px; padding: 10px 24px; border: 0; border-radius: 8px;
+  font: 600 16px/1 system-ui, sans-serif; color: #fff; background: #2f6fde; cursor: pointer;
+}
+button:focus-visible { outline: 3px solid #111; outline-offset: 2px; }
+button.quiet { color: #111; background: transparent; box-shadow: inset 0 0 0 2px rgba(17, 17, 17, 0.6); }
+.hud-btn { position: fixed; top: 8px; right: 8px; z-index: 1; color: #111; background: rgba(255, 255, 255, 0.9); }
+.hud-btn[hidden] { display: none; }
+
+/* Screens sit over the canvas; the world keeps drawing behind them. */
+.screen {
+  position: fixed; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 12px;
+  padding: 24px; text-align: center; font: 16px/1.4 system-ui, sans-serif; color: #111;
+  background: rgba(207, 216, 220, 0.72);
+}
+.screen[hidden] { display: none; }
+.screen h1, .screen h2 { margin: 0; }
+.screen p { margin: 0; }
