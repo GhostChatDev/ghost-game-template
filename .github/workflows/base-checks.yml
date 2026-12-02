@@ -34,6 +34,15 @@ jobs:
         run: node tests/base.check.mjs
       - name: Break tests (checks 2, 7, 8, 9, 10 and 11 must go red when broken)
         run: node tests/break.check.mjs
+      - name: Publish checks (installs, plays offline, the zip runs with no internet)
+        run: node tests/publish.check.mjs .
+      - name: The zip for itch.io or any static host
+        run: node tools/package.mjs . --out dist
+      - name: Keep the zip (download it from this run)
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-zip
+          path: dist/*.zip
       - name: Keep the frame-check screenshots
         if: always()
         uses: actions/upload-artifact@v4

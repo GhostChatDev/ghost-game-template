@@ -11,6 +11,10 @@
   Screenshots play test reads window.game.screen and window.game.score. Add fields; never rename or remove one.
 - Modules need http: test with a local server or GitHub Pages, never file://.
 - First run on a copy: fill in PRODUCT.md and DESIGN.md from the templates, then stop before building.
+- Publishing: the game installs to a phone's home screen and plays offline after one visit (manifest.webmanifest,
+  icons/, sw.js, src/offline.js). On a copy, change the manifest's name, short_name and colours and draw
+  icons/icon.svg (then `node tools/icons.mjs .`). Keep sw.js next to index.html. `node tools/package.mjs .` makes
+  `dist/<repo>.zip` with the engine inside, for itch.io or any static host; GitHub Pages serves the repo as it is.
 
 ## The game loop contract (keep it when you change the game)
 - `screen` is one of "title", "playing", "paused", "over", and only setScreen() changes it.
@@ -58,4 +62,7 @@
 - tests/base.check.mjs: the 11 browser checks (Playwright), screenshots in test-results/ (not committed)
 - tests/break.check.mjs: removes one piece at a time and requires the matching check to fail
 - .github/workflows/base-checks.yml: runs the checks and the break tests on every push
+- manifest.webmanifest, icons/ (icon.svg and its 192 / 512 px PNGs), sw.js, src/offline.js: install and offline play
+- tools/icons.mjs: icon.svg to PNGs; tools/package.mjs: the self-contained zip
+- tests/publish.check.mjs: installs, plays offline after one visit, the zip runs with every outside request blocked
 - PRODUCT.template.md, DESIGN.template.md: stubs a new game fills in first
