@@ -21,6 +21,7 @@ const CASES = [
   { check: 9, why: "a hidden tab does not pause", from: 'if (document.hidden && screen === "playing") setScreen("paused");', to: "" },
   { check: 10, why: "arrow keys are ignored", from: "held.add(event.code);", to: "" },
   { check: 11, why: "the end of a run makes no sound", from: '  sound.play("over");\n', to: "" },
+  { check: 11, why: "the music does not follow the screens", from: "  sound.scene(next);", to: "" },
 ];
 
 let bad = 0;
