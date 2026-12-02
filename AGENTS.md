@@ -32,6 +32,13 @@
    removes the rule and proves the check goes red.
 4. Run both scripts. Report which ran and what they printed.
 
+## Models made in Blender (only when PRODUCT.md asks for them)
+- The "no external art" rule above stands unless PRODUCT.md selects Blender-made models. Then build them in
+  `GhostChatDev/ghost-blender-lab` (each `.glb` is checked and loaded there first) and follow its `play.html`:
+  `GLTFLoader` from `three/addons/` at the same pinned three version, the level's `MK_spawn` / `MK_goal` markers and
+  `PROP_*` slots, walls found by raycasting the level, and `tools/check_play.mjs` to prove the level can be won.
+- 2D instead? `GhostChatDev/ghost-game-template-2d` (Phaser or LittleJS) follows the same game loop contract.
+
 ## File map
 - index.html: import map (three pinned), HUD (score, time, best), Pause button, help line, the three screen overlays
   (title, paused, over), no-WebGL message, loads src/main.js
