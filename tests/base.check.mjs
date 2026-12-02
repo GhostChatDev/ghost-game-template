@@ -369,9 +369,25 @@ async function colours(page, png) {
   await press(page, "Sound: off").catch(() => notes.push('no "Sound: off" button on the title screen after a reload'));
   const back = await page.evaluate(() => window.__game.muted);
   if (!kept || back) notes.push(`muted after reload: ${kept}; after the Sound button: ${back}`);
+  // Music: M turned it off with the effects; the Music button turns it back on. It must be a seamless loop under the
+  // effects, really come out of the speakers while playing (read 10 times over 0.5 s), and dip when paused.
+  await press(page, "Music: off").catch(() => notes.push('no "Music: off" button on the title screen'));
+  const mi = await page.evaluate(() => window.__game.music);
+  const fxPeak = Math.max(...names.map((n) => levels[n].peak));
+  if (!mi || Math.abs(mi.seconds - mi.wantSeconds) > 0.001 || mi.seam > 0.05 || mi.rms < 0.01 || mi.peak > fxPeak) notes.push(`music loop: ${JSON.stringify(mi)}`);
+  const listen = () => page.evaluate(async () => { let m = 0; for (let i = 0; i < 10; i++) { m = Math.max(m, window.__game.output); await new Promise((r) => setTimeout(r, 50)); } return m; });
+  await page.goto(page.url().replace("round=2", "round=20"), { waitUntil: "load" });
+  await waitReady(page, 15000).catch(() => {});
+  await play(page);
+  await page.waitForTimeout(800);
+  const live = { level: (await page.evaluate(() => window.__game.music)).level, out: await listen() };
+  await press(page, "Pause").catch(() => {});
+  await page.waitForTimeout(800);
+  const paused = (await page.evaluate(() => window.__game.music)).level;
+  if (!(live.level > 0.15 && live.out > 0.003 && paused < live.level / 2)) notes.push(`music: playing level ${live.level}, output ${live.out}; paused level ${paused}`);
   if (errors.length) notes.push(errors[0]);
   record(11, "sound", notes.length === 0, notes.length ? notes.join("; ") :
-    `${names.map((n) => `${n} peak ${levels[n].peak}`).join(", ")}; ${run} effects in a run; M muted it, kept after a reload, the Sound button unmuted`);
+    `${names.map((n) => `${n} peak ${levels[n].peak}`).join(", ")}; ${run} effects in a run; M muted it, kept after a reload, the Sound button unmuted; music ${mi?.seconds} s loop, seam ${mi?.seam}, peak ${mi?.peak}, out rms ${live.out} playing, level ${paused} paused`);
   await context.close();
 }
 

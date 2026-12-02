@@ -9,7 +9,7 @@ A complete, tiny game loop that every game needs, already wired and tested:
 - **Screens:** Title (Play) → Playing (Pause) → Paused (Resume) → Time's up (Play again). Every screen has a button out of it, so a player is never stuck.
 - **Input:** tap or click the ground, arrow keys / WASD, Enter to start, P or Esc to pause, M to mute. A hidden tab pauses by itself.
 - **A placeholder goal:** walk to the gold coin before the 30 s round ends. Swap it for your own goal; keep the run / score / over wiring.
-- **Sound:** effects made in code with [ZzFX](https://github.com/KilledByAPixel/ZzFX) (MIT, vendored): start, coin, end of run. M or the Sound button mutes, and the choice is saved.
+- **Sound and music:** effects and an original music loop made in code with [ZzFX](https://github.com/KilledByAPixel/ZzFX) (MIT, vendored), no audio files. The music plays while you play, dips under effects and when paused. Sound and Music buttons mute each; M mutes both; the choices are saved.
 - **Save:** the best score is kept in `localStorage` and survives a reload.
 - **A debug contract:** `window.game` (same object as `window.__game`) shows `screen`, `score`, `player`, `timeLeft` and more, so checks read the game's real state instead of guessing from pixels.
 
@@ -18,7 +18,7 @@ A complete, tiny game loop that every game needs, already wired and tested:
 ```sh
 npm install --no-save playwright@1.58.2 && npx playwright install chromium
 node tests/base.check.mjs    # the 11 checks
-node tests/break.check.mjs   # proves checks 2, 7, 8, 9, 10 and 11 go red when the thing they cover is removed
+node tests/break.check.mjs   # proves checks 2, 7, 8, 9, 10 and 11 go red (10 break cases) when the thing they cover is removed
 ```
 
 No CDN access (a sandbox, a plane)? Also run `npm install --no-save --no-package-lock three@0.187.0`; the checks then serve three from `node_modules`. CI runs both scripts on every push (`.github/workflows/base-checks.yml`).

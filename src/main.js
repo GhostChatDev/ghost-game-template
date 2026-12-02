@@ -64,6 +64,7 @@ function setScreen(next) {
   pauseBtn.hidden = next !== "playing";
   const visible = document.querySelector(`#screen-${next} button`);
   if (visible) visible.focus({ preventScroll: true }); // keyboard players land on the screen's button
+  sound.scene(next);                                    // the music plays only while playing (dips when paused)
 }
 
 // ---- renderer (WebGL2 only) ----
@@ -202,7 +203,14 @@ document.addEventListener("visibilitychange", () => {
 
 // ---- sound: ZzFX parameter lists (make them at https://killedbyapixel.github.io/ZzFX/); src/sound.js plays them,
 // mutes on M or the Sound button and saves the choice. Call sound.play("name") from the rules. ----
-const sound = createSound({ saveKey: "ghost-game-template-sound-v1", effects: {
+// Music: an original 4-bar loop (Am F C G), one token per sixteenth note ("." rests). Change the notes, the
+// instruments (ZzFX lists; the pitch is set per note) or the tempo; src/sound.js renders it once as a seamless loop.
+const SONG = { bpm: 108, tracks: [
+  { instrument: [.55, 0, 0, .01, .14, .08, 1, 1], notes: "A2 . . . . . A3 . A2 . . . . . E3 . F2 . . . . . F3 . F2 . . . . . C3 . C2 . . . . . C3 . C2 . . . . . G2 . G2 . . . . . G3 . G2 . . . . . D3 ." },
+  { instrument: [.2, 0, 0, .005, .02, .18, 2, .8], notes: "A4 . E5 . C5 . A5 . A4 . E5 . C5 . E5 . F4 . C5 . A4 . F5 . F4 . C5 . A4 . C5 . C4 . G4 . E4 . C5 . C4 . G4 . E4 . G4 . G4 . D5 . B4 . G5 . G4 . D5 . B4 . D5 ." },
+  { instrument: [.06, 0, 0, 0, .005, .03, 4, 1], notes: ". . A7 . . . A7 . . . A7 . . . A7 . . . A7 . . . A7 . . . A7 . . . A7 . . . A7 . . . A7 . . . A7 . . . A7 . . . A7 . . . A7 . . . A7 . . . A7 ." },
+] };
+const sound = createSound({ saveKey: "ghost-game-template-sound-v1", music: SONG, effects: {
   start: [, , 537, .02, .02, .22, 1, 1.59, -6.98, 4.97],
   coin: [, , 1675, , .06, .24, 1, 1.82, , , 837, .06],
   over: [, , 400, .04, .3, .5, 1, .5, -3, , , , , , , , .1],
@@ -298,6 +306,9 @@ const debug = Object.freeze({
   get roundSeconds() { return ROUND_SECONDS; },
   get state() { return JSON.parse(JSON.stringify(state)); },
   get muted() { return sound.muted; },
+  get musicOff() { return sound.musicOff; },
+  get music() { return sound.musicInfo(); },
+  get output() { return sound.output(); },
   get sounds() { return sound.played; },
   get soundLevels() { return sound.levels(); },
   save,
