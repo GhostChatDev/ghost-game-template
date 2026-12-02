@@ -13,6 +13,11 @@ A complete, tiny game loop that every game needs, already wired and tested:
 - **Save:** the best score is kept in `localStorage` and survives a reload.
 - **A debug contract:** `window.game` (same object as `window.__game`) shows `screen`, `score`, `player`, `timeLeft` and more, so checks read the game's real state instead of guessing from pixels.
 
+## Make it your game
+
+After "Use this template" (or any copy): `node tools/rename.mjs "Cave Run"` sets the title, the app name and the
+game's own save slots, and creates PRODUCT.md and DESIGN.md to fill in first.
+
 ## Publish it
 
 - **On the web:** GitHub Pages serves the repository as it is (Settings, Pages, deploy from `main`, root). No build.
@@ -26,10 +31,11 @@ A complete, tiny game loop that every game needs, already wired and tested:
 ## Run the checks
 
 ```sh
-npm install --no-save playwright@1.58.2 && npx playwright install chromium
+npm install --no-save --no-package-lock playwright@1.58.2 axe-core@4.14.1 && npx playwright install chromium
 node tests/base.check.mjs    # the 11 checks
 node tests/break.check.mjs   # proves checks 2, 7, 8, 9, 10 and 11 go red when the thing they cover is removed (10 cases)
 node tests/publish.check.mjs .   # installs, plays offline, the zip runs with no internet
+node tests/quality.check.mjs .   # accessibility, keyboard only, reduced motion, size, freezes, memory
 ```
 
 No CDN access (a sandbox, a plane)? Also run `npm install --no-save --no-package-lock three@0.187.0`; the checks then serve three from `node_modules`. CI runs both scripts on every push (`.github/workflows/base-checks.yml`).
