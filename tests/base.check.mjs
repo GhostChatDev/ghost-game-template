@@ -236,15 +236,15 @@ async function colours(page, png) {
   await waitReady(page, 15000);
   // Load: a probe written to storage must come back as the state after a reload.
   const probe = JSON.stringify({ probe: 7 });
-  await page.evaluate((p) => localStorage.setItem("ghost-game-save-v1", p), probe);
+  await page.evaluate((p) => localStorage.setItem(window.__game.saveKey, p), probe);
   await page.reload({ waitUntil: "load" });
   await waitReady(page, 15000);
   const loaded = await page.evaluate(() => JSON.stringify(window.__game.state));
   // Save: storage cleared, save() must write the state back out, and a reload must return it identical.
   const before = await page.evaluate(() => {
-    localStorage.removeItem("ghost-game-save-v1");
+    localStorage.removeItem(window.__game.saveKey);
     const ok = typeof window.__game.save === "function" && window.__game.save();
-    return { ok, state: JSON.stringify(window.__game.state), stored: localStorage.getItem("ghost-game-save-v1") };
+    return { ok, state: JSON.stringify(window.__game.state), stored: localStorage.getItem(window.__game.saveKey) };
   });
   await page.reload({ waitUntil: "load" });
   await waitReady(page, 15000);
@@ -278,7 +278,7 @@ async function colours(page, png) {
   if (!scored) notes.push(`tapping the coin at pixel (${px.x.toFixed(0)}, ${px.y.toFixed(0)}) scored nothing`);
   const over = await waitScreen(page, "over", (ROUND + 4) * 1000);
   if (!over) notes.push(`not "over" ${ROUND + 4} s after a ${ROUND} s round`);
-  const end = await page.evaluate(() => ({ score: window.__game.score, best: window.__game.best, saved: localStorage.getItem("ghost-game-save-v1") }));
+  const end = await page.evaluate(() => ({ score: window.__game.score, best: window.__game.best, saved: localStorage.getItem(window.__game.saveKey) }));
   if (over && !(end.best >= end.score && end.score >= 1 && JSON.parse(end.saved || "{}").best === end.best)) notes.push(`best ${end.best} not saved (storage ${end.saved})`);
   await press(page, "Play again").catch(() => notes.push("no visible Play again button on the over screen"));
   const again = await waitScreen(page, "playing");

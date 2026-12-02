@@ -10,7 +10,8 @@
 - window.__game is read-only debug output, and window.game is the same object. Every check reads it, and the Ghost
   Screenshots play test reads window.game.screen and window.game.score. Add fields; never rename or remove one.
 - Modules need http: test with a local server or GitHub Pages, never file://.
-- First run on a copy: fill in PRODUCT.md and DESIGN.md from the templates, then stop before building.
+- First run on a copy: `node tools/rename.mjs "Game Title"` (title, heading, app name and the game's own save
+  slots; it also creates PRODUCT.md and DESIGN.md from the templates), fill those in, then stop before building.
 - Publishing: the game installs to a phone's home screen and plays offline after one visit (manifest.webmanifest,
   icons/, sw.js, src/offline.js). On a copy, change the manifest's name, short_name and colours and draw
   icons/icon.svg (then `node tools/icons.mjs .`). Keep sw.js next to index.html. `node tools/package.mjs .` makes
@@ -40,7 +41,9 @@
 2. Add a field to window.__game for anything a check needs to see (enemy count, level, lives).
 3. Add a numbered check to tests/base.check.mjs for each new rule, and a break case to tests/break.check.mjs that
    removes the rule and proves the check goes red.
-4. Run both scripts. Report which ran and what they printed.
+4. Run the checks (base, break, publish, quality). Report which ran and what they printed. Install once, in one
+   command (a second `npm install --no-save` removes the first one's packages):
+   `npm install --no-save --no-package-lock playwright@1.58.2 axe-core@4.14.1`.
 
 ## Models made in Blender (only when PRODUCT.md asks for them)
 - The "no external art" rule above stands unless PRODUCT.md selects Blender-made models. Then build them in
@@ -64,5 +67,8 @@
 - .github/workflows/base-checks.yml: runs the checks and the break tests on every push
 - manifest.webmanifest, icons/ (icon.svg and its 192 / 512 px PNGs), sw.js, src/offline.js: install and offline play
 - tools/icons.mjs: icon.svg to PNGs; tools/package.mjs: the self-contained zip
+- tests/quality.check.mjs: axe-core on title / paused / over, keyboard only with a visible focus, reduced motion,
+  download size (1.5 MB gzip), no freeze of 250 ms or more, a steady JS heap over a minute of play and restarts
+- tools/rename.mjs: make a copy its own game (title, app name, save slots)
 - tests/publish.check.mjs: installs, plays offline after one visit, the zip runs with every outside request blocked
 - PRODUCT.template.md, DESIGN.template.md: stubs a new game fills in first

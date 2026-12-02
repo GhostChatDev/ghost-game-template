@@ -305,6 +305,7 @@ const debug = Object.freeze({
   get timeLeft() { return timeLeft; },
   get roundSeconds() { return ROUND_SECONDS; },
   get state() { return JSON.parse(JSON.stringify(state)); },
+  get saveKey() { return SAVE_KEY; },             // the checks read the key here: renaming the game never breaks them
   get muted() { return sound.muted; },
   get musicOff() { return sound.musicOff; },
   get music() { return sound.musicInfo(); },
