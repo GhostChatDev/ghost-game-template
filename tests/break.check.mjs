@@ -1,4 +1,4 @@
-// Break tests: prove checks 2, 7, 8, 9 and 10 go red when the thing they cover is removed.
+// Break tests: prove checks 2, 7, 8, 9, 10 and 11 go red when the thing they cover is removed.
 // Each case copies the game to a temp folder, removes one piece of src/main.js,
 // runs tests/base.check.mjs there, and requires that check to FAIL.
 import { spawnSync } from "node:child_process";
@@ -20,6 +20,7 @@ const CASES = [
   { check: 8, why: "time never runs out", from: "if (timeLeft === 0) endRun();", to: "" },
   { check: 9, why: "a hidden tab does not pause", from: 'if (document.hidden && screen === "playing") setScreen("paused");', to: "" },
   { check: 10, why: "arrow keys are ignored", from: "held.add(event.code);", to: "" },
+  { check: 11, why: "the end of a run makes no sound", from: '  sound.play("over");\n', to: "" },
 ];
 
 let bad = 0;

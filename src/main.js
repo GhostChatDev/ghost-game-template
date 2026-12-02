@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createSound } from "./sound.js";
 import { setTimeOfDay } from "./daylight.js";
 
 // ---- tuning: every number a game designer might change lives here ----
@@ -199,6 +200,14 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden && screen === "playing") setScreen("paused");
 });
 
+// ---- sound: ZzFX parameter lists (make them at https://killedbyapixel.github.io/ZzFX/); src/sound.js plays them,
+// mutes on M or the Sound button and saves the choice. Call sound.play("name") from the rules. ----
+const sound = createSound({ saveKey: "ghost-game-template-sound-v1", effects: {
+  start: [, , 537, .02, .02, .22, 1, 1.59, -6.98, 4.97],
+  coin: [, , 1675, , .06, .24, 1, 1.82, , , 837, .06],
+  over: [, , 400, .04, .3, .5, 1, .5, -3, , , , , , , , .1],
+} });
+
 // ---- the run ----
 function startRun() {
   rng = mulberry32(1);
@@ -209,6 +218,7 @@ function startRun() {
   placeCoin();
   drawHud();
   setScreen("playing");
+  sound.play("start");
 }
 function togglePause() {
   if (screen === "playing") setScreen("paused");
@@ -219,6 +229,7 @@ function endRun() {
   document.getElementById("over-text").textContent = `Score ${score}. Best ${bestScore()}.`;
   drawHud();
   setScreen("over");
+  sound.play("over");
 }
 
 function stepPlayer(dt) {
@@ -249,6 +260,7 @@ function stepGame(dt) {
   stepPlayer(dt);
   if (Math.hypot(coin.position.x - player.position.x, coin.position.z - player.position.z) <= COIN_RADIUS) {
     setScore(score + 1);
+    sound.play("coin");
     placeCoin();
   }
   timeLeft = Math.max(0, timeLeft - dt);
@@ -285,6 +297,9 @@ const debug = Object.freeze({
   get timeLeft() { return timeLeft; },
   get roundSeconds() { return ROUND_SECONDS; },
   get state() { return JSON.parse(JSON.stringify(state)); },
+  get muted() { return sound.muted; },
+  get sounds() { return sound.played; },
+  get soundLevels() { return sound.levels(); },
   save,
 });
 for (const name of ["__game", "game"]) {

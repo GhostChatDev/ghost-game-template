@@ -1,4 +1,4 @@
-// The base scene's 10 checks. Every check reads window.__game (set by src/main.js) instead of guessing from pixels,
+// The base scene's 11 checks. Every check reads window.__game (set by src/main.js) instead of guessing from pixels,
 // except the frame check, which must look at pixels to catch a black rectangle.
 // Run: npm install --no-save playwright@1.58.2 && npx playwright install chromium && node tests/base.check.mjs
 // No CDN access (a sandbox)? Also run: npm install --no-save --no-package-lock three@<the version in index.html>
@@ -338,6 +338,40 @@ async function colours(page, png) {
   const p1 = await page.evaluate(() => window.__game.player);
   const ok = started && p1.x - p0.x > 0.5 && p0.z - p1.z > 0.5 && errors.length === 0;
   record(10, "keyboard", ok, `Enter ${started ? "started" : "did NOT start"} the game; ArrowRight moved (${p0.x.toFixed(2)}, ${p0.z.toFixed(2)}) -> (${p1.x.toFixed(2)}, ${p1.z.toFixed(2)})${errors.length ? "; " + errors[0] : ""}`);
+  await context.close();
+}
+
+// ---- 11. sound: effects play in a run (start, end), each is audible but far from clipping, M mutes so nothing plays,
+// the choice survives a reload, and the Sound button on the title screen turns it back on ----
+{
+  const errors = [];
+  const notes = [];
+  const { context, page } = await open({ width: 844, height: 390 }, errors, "?round=2");
+  await waitReady(page, 15000).catch(() => notes.push("never ready"));
+  const levels = await page.evaluate(() => window.__game.soundLevels || {});
+  const names = Object.keys(levels);
+  const loud = names.filter((n) => !(levels[n].peak >= 0.05 && levels[n].peak <= 0.5 && levels[n].seconds > 0 && levels[n].seconds <= 1.5));
+  if (names.length < 2) notes.push(`only ${names.length} effect(s)`);
+  if (loud.length) notes.push(`out of range (peak 0.05..0.5, at most 1.5 s): ${loud.map((n) => `${n} ${JSON.stringify(levels[n])}`).join(", ")}`);
+  if (!(await play(page))) notes.push("Play did not start");
+  await waitScreen(page, "over", 8000);
+  const run = await page.evaluate(() => window.__game.sounds);
+  if (run < 2) notes.push(`${run} effect(s) played in a run (want start and end)`);
+  await page.keyboard.press("KeyM");
+  const mutedNow = await page.evaluate(() => window.__game.muted);
+  await page.keyboard.press("Enter");
+  await waitScreen(page, "over", 8000);
+  const mutedRun = (await page.evaluate(() => window.__game.sounds)) - run;
+  if (!mutedNow || mutedRun) notes.push(`M: muted ${mutedNow}, ${mutedRun} effect(s) played while muted`);
+  await page.reload({ waitUntil: "load" });
+  await waitReady(page, 15000).catch(() => {});
+  const kept = await page.evaluate(() => window.__game.muted);
+  await press(page, "Sound: off").catch(() => notes.push('no "Sound: off" button on the title screen after a reload'));
+  const back = await page.evaluate(() => window.__game.muted);
+  if (!kept || back) notes.push(`muted after reload: ${kept}; after the Sound button: ${back}`);
+  if (errors.length) notes.push(errors[0]);
+  record(11, "sound", notes.length === 0, notes.length ? notes.join("; ") :
+    `${names.map((n) => `${n} peak ${levels[n].peak}`).join(", ")}; ${run} effects in a run; M muted it, kept after a reload, the Sound button unmuted`);
   await context.close();
 }
 
